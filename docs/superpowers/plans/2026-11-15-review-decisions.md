@@ -179,3 +179,77 @@ compatibility shims `app`/`ui` are kept: ruling — do NOT keep shims (they woul
 generic top-level names this move removes). Verify `py -3.14 -m track2data` / the GUI entry point
 still starts (offscreen `--self-check`). CHANGELOG entry (entry-point / import path change),
 DECISIONS entry.
+
+## Edge-case rulings (Tasks 9–14)
+
+Martina's rulings on the 21 cases in `.superpowers/sdd/2026-11-15-review-decisions/task-1-report.md`
+(15 Nov 2026). Tasks 9–14 run on `fatina-del-codice/review-decisions` after Task 5 and before the
+refactor branch is cut. Each task: tests first (TDD), focused tests + ruff + mypy before commit,
+CHANGELOG, DECISIONS and METRICS_SPEC entries, R-parity tests must still pass (if a parity
+reference changes because of a ruling, update the reference and say so in DECISIONS).
+
+## Task 9: Shared metric notes and `n_frames_used`
+
+Report cases: all. Every group/individual metric touched by Tasks 10–13 reports its edge-case
+notes in the existing `issues` column (short, stable, semicolon-joined text, no duplicates) and
+gains an `n_frames_used` column (frames that actually entered the computation). Build one small
+shared helper for note text/joining so Tasks 10–13 use it. Document both in METRICS_SPEC and the
+export README column glossary.
+
+## Task 10: GL-4 convex hull area
+
+Cases 4.1–4.5.
+- Per frame use only the visible animals; skip the frame if fewer than 3 are visible.
+- Collinear frames (zero-area hull) count as area 0; add a note when they are ≥ 5 % of used frames.
+- Too few usable frames/animals overall: value NaN plus a note.
+- Add a `*_cm2` column when the session is calibrated (px² → cm² via the calibration scale).
+- `n_frames_used` per Task 9.
+
+## Task 11: GL-13 k-nearest-neighbour distances
+
+Cases 13.1–13.5.
+- Use only frames with at least `k_max + 1` visible animals; the same frame set for every k.
+- Too few animals/frames: NaN plus a note.
+- Allow the radius parameter in cm when calibrated (converted to px internally; refuse cm when
+  uncalibrated with a clear config error).
+- Zero distances (coincident animals) keep their value; add a note when they are frequent
+  (threshold documented, e.g. ≥ 5 % of pairs).
+- Config validation refuses `k_max < 1`.
+- `n_frames_used` per Task 9.
+
+## Task 12: GL-15 group elongation and orientation
+
+Cases 15.1–15.5.
+- Collinear/degenerate frames: aggregate with the median; drop frames whose spread is below a
+  documented spread floor and note how many were dropped.
+- Keep the minimum of 3 animals; document in METRICS_SPEC/README that values are not comparable
+  across group sizes and are unreliable below 6 animals.
+- Add an axis-consistency column (mean resultant length of the doubled orientation angles);
+  orientation is NaN when axis consistency < 0.1.
+- Document the angle convention (reference axis, direction, range, image y-down).
+- No usable frames: NaN plus a note giving the number of usable frames.
+- `n_frames_used` per Task 9.
+
+## Task 13: IL-11 circular statistics of heading
+
+Cases 11.1–11.6.
+- New IL-11 minimum-speed setting (headings from frames below it are excluded); report the frames used.
+- Turn-bias sign: confirm with a real clip whether positive = left or right in the exported
+  convention, then flip the sign or fix the docs. If no real clip is available in the repo/test
+  data, verify with a synthetic trajectory, document exactly what was checked, and flag the open
+  real-clip check to Martina in the task report (do not guess).
+- Mean heading is NaN when Rayleigh p > 0.05 or concentration (R̄) < 0.1.
+- Rayleigh p uses the exact/large-n-correct formula (Zar's approximation with the correction
+  terms), not the bare exp(−Z).
+- Turns use the previous valid heading within 0.5 s; turns of exactly 0 and 180° are ignored;
+  report `n_turns`.
+- Rayleigh: document the test, add an `n_headings` column, require ≥ 10 headings (else NaN + note).
+
+## Task 14: Shared-variance correlation warning
+
+Add to the export README (and METRICS_SPEC) a section warning that some measures are
+intrinsically not independent of one another (shared variance) and must not be treated as
+independent evidence or entered together naively in multivariate models. List the known groups
+from the code (e.g. distance/speed/active time; GL-4 hull area vs GL-13 NN distances vs GL-15
+elongation; zone time vs zone entries vs latency; IL-11 concentration vs turn bias). Only list
+pairs justified by how the metrics are computed. Test that the README contains the section.
