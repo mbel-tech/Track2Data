@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-09
+
+This is the release archived on Zenodo as 0.4.0. A GitHub release tagged `v1` (9 December 2026) was made by mistake from the same code before this version number was set; it is not a 1.0 release.
+
 ### Added
 
 - **Several animals in one Anipose file.** List the animals' column prefixes in the new **Animal column prefixes** option (`--option animals=fishA,fishB`) and the file's `fishA_<keypoint>_x|y|z` and `fishB_...` columns become two animals of one session, in that order. Group metrics are then offered for the project when every native file holds several animals. Identity-switch correction now relabels a native file's vertical coordinate together with x and y. Files without the option read exactly as before (decision D-053).
@@ -43,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - **Removing a session** drops its located-video override, so a later session with the same name does not inherit it.
 
 ## [0.3.0] — 2026-10-13
+
+This version was set in the code but never tagged or released.
 
 ### Added
 
