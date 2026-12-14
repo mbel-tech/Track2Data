@@ -1,6 +1,14 @@
 # Track2Data
 
+[![CI](https://github.com/mbel-tech/Track2Data/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mbel-tech/Track2Data/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/mbel-tech/Track2Data)](https://github.com/mbel-tech/Track2Data/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Turn idtracker.ai output folders into analysis-ready behavioural datasets.**
+
+<p align="center">
+<img src="docs/guide/images/09-preview-heatmap.png" alt="Track2Data's Preview and Diagnostics screen: one animal's trajectory and an occupancy heatmap drawn over a round arena with two zones" width="720">
+</p>
 
 You tracked your animals. idtracker.ai gave you a folder of trajectories.
 Track2Data turns that into tables you can put straight into R or Python:
