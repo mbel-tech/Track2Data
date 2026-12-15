@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.models import ProjectMode
 from ui.store.stage_status import SESSIONS_NEEDS_LAYOUT
 from ui.widgets.weak_slot import weak_slot
@@ -82,6 +83,7 @@ class ProjectScreen(QWidget):
         self._dir_label = QLabel("(no directory selected)")
         self._dir_label.setProperty("role", "faint")
         browse_btn = QPushButton("Browse…")
+        set_icon(browse_btn, "folder_open")
         browse_btn.setProperty("role", "outline")
         browse_btn.setFixedWidth(90)
         browse_btn.clicked.connect(self._browse_dir)
@@ -148,9 +150,11 @@ class ProjectScreen(QWidget):
         # ── action buttons ─────────────────────────────────────────────
         btn_row = QHBoxLayout()
         self._create_btn = QPushButton("Create Project")
+        set_icon(self._create_btn, "create_new_folder")
         self._create_btn.setProperty("role", "primary")
         self._create_btn.clicked.connect(self._create_project)
         open_btn = QPushButton("Open Project…")
+        set_icon(open_btn, "folder_open")
         open_btn.setProperty("role", "outline")
         open_btn.clicked.connect(self._open_project)
         btn_row.addWidget(self._create_btn)

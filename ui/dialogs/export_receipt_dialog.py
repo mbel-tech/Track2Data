@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.hashing import file_sha256
 
 #: Hex characters of the SHA-256 shown in the table; the CLI/README carry the full hash.
@@ -119,9 +120,11 @@ class ExportReceiptDialog(QDialog):
         foot = QHBoxLayout(footer)
         foot.setContentsMargins(24, 12, 24, 12)
         copy = QPushButton("Copy CLI command")
+        set_icon(copy, "content_copy")
         copy.setProperty("role", "outline")
         copy.clicked.connect(self.copy_cli)
         done = QPushButton("Done")
+        set_icon(done, "check")
         done.setProperty("role", "primary")
         done.setDefault(True)
         done.clicked.connect(self.accept)
