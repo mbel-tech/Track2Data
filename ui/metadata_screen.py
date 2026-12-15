@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.hashing import file_sha256
 from track2data.core.models import MappingRule, MetadataSource
 from track2data.metadata.loader import list_sheets, preview
@@ -101,6 +102,7 @@ class MetadataScreen(QWidget):
         # ── file row ──────────────────────────────────────────────────────
         file_row = QHBoxLayout()
         load_btn = QPushButton("Load metadata file…")
+        set_icon(load_btn, "description")
         load_btn.setProperty("role", "accent")
         load_btn.clicked.connect(self._load_csv)
         skip_btn = QPushButton("Skip metadata")

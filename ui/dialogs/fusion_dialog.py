@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.models import FusionSettings, PanelRect, PreprocessedSession, ViewPair
 from track2data.fusion import FusionError, fuse
 from track2data.fusion.agreement import suggest_offset
@@ -94,6 +95,7 @@ class FusionDialog(QDialog):
         self._offset_spin.setRange(-1_000_000, 1_000_000)
         self._offset_spin.setSuffix(" frames")
         self._suggest_btn = QPushButton("Suggest offset")
+        set_icon(self._suggest_btn, "wand_shine")
         self._can_suggest = top.px_per_cm is not None
         if not self._can_suggest:
             self._suggest_btn.setEnabled(False)

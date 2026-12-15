@@ -64,6 +64,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.models import PanelRect, Session
 from ui.store.quality_grid import SessionQuality, assess_session, count_verdicts
 from ui.widgets.dataframe_table import clear_table, populate_table
@@ -221,6 +222,7 @@ class PreviewScreen(QWidget):
         self._traj_session_combo = QComboBox()
         top.addWidget(self._traj_session_combo, 1)
         self._traj_load_btn = QPushButton("Load trajectories")
+        set_icon(self._traj_load_btn, "timeline")
         self._traj_load_btn.setProperty("role", "outline-primary")
         self._traj_load_btn.setEnabled(False)
         self._traj_load_btn.clicked.connect(self._load_trajectories)
@@ -244,7 +246,10 @@ class PreviewScreen(QWidget):
         lay.addWidget(self._traj_view, 1)
 
         scrub = QHBoxLayout()
-        self._traj_play_btn = QPushButton("▶")
+        self._traj_play_btn = QPushButton()
+        set_icon(self._traj_play_btn, "play_arrow", fill=True)
+        self._traj_play_btn.setToolTip("Play")
+        self._traj_play_btn.setAccessibleName("Play")
         self._traj_play_btn.setFixedWidth(36)
         self._traj_play_btn.setCheckable(True)
         self._traj_play_btn.toggled.connect(self._traj_toggle_play)
@@ -365,7 +370,9 @@ class PreviewScreen(QWidget):
         self._traj_view.set_source(self._traj_source_combo.currentData())
 
     def _traj_toggle_play(self, playing: bool) -> None:
-        self._traj_play_btn.setText("⏸" if playing else "▶")
+        set_icon(self._traj_play_btn, "pause" if playing else "play_arrow", fill=True)
+        self._traj_play_btn.setToolTip("Pause" if playing else "Play")
+        self._traj_play_btn.setAccessibleName("Pause" if playing else "Play")
         if playing and self._traj_view.n_frames > 1:
             self._traj_timer.start()
         else:
@@ -433,6 +440,7 @@ class PreviewScreen(QWidget):
         self._why_body = QLabel()
         self._why_body.setWordWrap(True)
         self._why_open = QPushButton("Open trajectories")
+        set_icon(self._why_open, "open_in_new")
         self._why_open.setProperty("role", "outline")
         self._why_open.clicked.connect(self._open_trajectories_for_selected)
         why_col.addWidget(self._why_title)

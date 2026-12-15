@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Icons on buttons and menu actions.** Buttons and menu items now carry [Material Symbols](https://fonts.google.com/icons) icons (Rounded, weight 500, Apache-2.0; 47 static SVGs and the licence bundled in `app/resources/icons/material`). Icons take the button's text colour in both themes, greyed when disabled. The Next button keeps its arrow after the text; Run pipeline and play/pause use filled glyphs. Per-row Info, Configure, Reset and Play are icon-only with a tooltip and accessible name. The ad-hoc text glyphs (`←`, `→`, `⟶`, `▶`, `⏸`, `▴`, `▾`, `ⓘ`, `⚙`, `↺`, `◐`, `☀`, `◀`, `■`) are gone from buttons and menu actions.
+
 ## [0.4.0] — 2026-12-09
 
 This is the release archived on Zenodo as 0.4.0. A GitHub release tagged `v1` (9 December 2026) was made by mistake from the same code before this version number was set; it is not a 1.0 release.

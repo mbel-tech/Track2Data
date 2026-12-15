@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.models import PairingPatterns, ViewPair
 from track2data.views.pairing import (
     fish_labels,
@@ -114,6 +115,7 @@ class ViewsScreen(QWidget):
         self._manual_top_combo = QComboBox()
         self._manual_side_combo = QComboBox()
         self._manual_add_btn = QPushButton("Add pair")
+        set_icon(self._manual_add_btn, "add")
         manual.addWidget(QLabel("Top"))
         manual.addWidget(self._manual_top_combo, 1)
         manual.addWidget(QLabel("Side"))
@@ -200,6 +202,7 @@ class ViewsScreen(QWidget):
         self._unpaired_label.setWordWrap(True)
         pbox.addWidget(self._unpaired_label)
         self._apply_btn = QPushButton("Pair by pattern")
+        set_icon(self._apply_btn, "wand_shine")
         self._apply_btn.setObjectName("PrimaryButton")
         self._apply_btn.clicked.connect(self._apply_pairing)
         row = QHBoxLayout()
@@ -244,7 +247,8 @@ class ViewsScreen(QWidget):
         edit = QLineEdit()
         edit.setPlaceholderText(placeholder)
         btn = QToolButton()
-        btn.setText("ⓘ")
+        set_icon(btn, "info", role="icon")
+        btn.setAccessibleName("What is a pattern?")
         btn.setToolTip("What is a pattern?")
         row.addWidget(label)
         row.addWidget(edit, 1)
@@ -415,6 +419,7 @@ class ViewsScreen(QWidget):
                                                pair.side_session_id, tick))
                 table.setCellWidget(row, 2, tick)
                 btn = QPushButton("Remove")
+                set_icon(btn, "remove")
                 btn.clicked.connect(
                     weak_slot(self._remove_pair, pair.top_session_id, pair.side_session_id)
                 )

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.models import PanelRect
 from ui.dialogs.panel_dialog import PanelDialog
 from ui.widgets.weak_slot import weak_slot
@@ -71,8 +72,11 @@ class PanelsSection(QGroupBox):
         lay.addWidget(self._table)
         row = QHBoxLayout()
         self._split_btn = QPushButton("Split into panels…")
+        set_icon(self._split_btn, "grid_view")
         self._set_btn = QPushButton("Set panel…")
+        set_icon(self._set_btn, "crop_free")
         self._clear_btn = QPushButton("Clear panel")
+        set_icon(self._clear_btn, "ink_eraser")
         for btn in (self._split_btn, self._set_btn, self._clear_btn):
             row.addWidget(btn)
         row.addStretch(1)

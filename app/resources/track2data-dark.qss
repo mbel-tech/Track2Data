@@ -171,3 +171,9 @@ QPushButton#CheckCell:hover { background: #1f262a; }
 
 /* Sessions ERR banner tag */
 QLabel[role="errtag"] { background: #f03500; color: #ffe6dc; font-family: "IBM Plex Mono", Consolas, Menlo, monospace; font-weight: 700; font-size: 11px; padding: 2px 7px; border-radius: 5px; }
+
+/* Buttons with a Material Symbols icon: tighter padding on the icon side (app/icons.py).
+   Next is the only trailing-icon button (layout direction flipped), so it pads the right. */
+QPushButton[hasIcon="true"][role="primary"], QPushButton[hasIcon="true"][role="accent"],
+QPushButton[hasIcon="true"][role="outline"], QPushButton[hasIcon="true"][role="outline-primary"] { padding-left: 12px; }
+QPushButton[hasIcon="true"][trailing="true"] { padding-left: 16px; padding-right: 12px; }

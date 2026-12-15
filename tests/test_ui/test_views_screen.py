@@ -93,7 +93,7 @@ def test_help_buttons_show_popover(qtbot, tmp_path) -> None:
     from ui.widgets.regex_help import REGEX_HELP_TEXT
 
     _, screen = _make(qtbot, tmp_path)
-    assert screen._top_help_btn.text() == "ⓘ"
+    assert not screen._top_help_btn.icon().isNull()  # info icon, not a glyph
     assert not screen._popover.isVisible()
     screen._top_help_btn.click()
     assert screen._popover.isVisible()

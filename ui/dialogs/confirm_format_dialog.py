@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.models import SessionRef
 from track2data.readers import get_reader, reader_names
 from track2data.readers.confirm import ConfirmDraft
@@ -129,6 +130,7 @@ class ConfirmFormatDialog(QDialog):
         self.lenient_combo = QComboBox()
         lenient_layout.addWidget(self.lenient_combo, 1)
         self.lenient_button = QPushButton("Try this software")
+        set_icon(self.lenient_button, "science")
         self.lenient_button.clicked.connect(self._on_lenient_clicked)
         lenient_layout.addWidget(self.lenient_button)
         root.addWidget(self._lenient_row)
@@ -170,6 +172,7 @@ class ConfirmFormatDialog(QDialog):
 
         probe_row = QHBoxLayout()
         self.probe_button = QPushButton("Read from video…")
+        set_icon(self.probe_button, "movie")
         self.probe_button.setProperty("role", "outline")
         self.probe_button.setAutoDefault(False)
         self.probe_button.setToolTip(
@@ -204,10 +207,12 @@ class ConfirmFormatDialog(QDialog):
         buttons = QHBoxLayout()
         buttons.addStretch()
         self.cancel_button = QPushButton("Cancel")
+        set_icon(self.cancel_button, "close")
         self.cancel_button.setProperty("role", "outline")
         self.cancel_button.setAutoDefault(False)
         self.cancel_button.clicked.connect(self.reject)
         self.ok_button = QPushButton("Add")
+        set_icon(self.ok_button, "add")
         self.ok_button.setProperty("role", "primary")
         self.ok_button.setDefault(True)
         self.ok_button.clicked.connect(self.accept)

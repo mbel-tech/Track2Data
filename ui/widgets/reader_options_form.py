@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.readers.params import ReaderParameter
 from ui.widgets.weak_slot import weak_slot
 
@@ -175,6 +176,7 @@ class ReaderOptionsForm(QWidget):
             edit = QLineEdit()
             edit.textChanged.connect(weak_slot(self._on_control_changed, name))
             browse = QPushButton("Browse…")
+            set_icon(browse, "folder_open")
             browse.setProperty("role", "outline")
             browse.clicked.connect(weak_slot(self._browse, edit))
             holder_layout.addWidget(edit, 1)
