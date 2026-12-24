@@ -1,6 +1,13 @@
 # Track2Data
 
+[![CI](https://github.com/mbel-tech/Track2Data/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mbel-tech/Track2Data/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Turn idtracker.ai output folders into analysis-ready behavioural datasets.**
+
+<p align="center">
+<img src="docs/guide/images/09-preview-heatmap.png" alt="Track2Data's Preview and Diagnostics screen: two animals' trajectories and an occupancy heatmap drawn over a round arena with two zones" width="720">
+</p>
 
 You tracked your animals. idtracker.ai gave you a folder of trajectories.
 Track2Data turns that into tables you can put straight into R or Python:
@@ -12,7 +19,7 @@ It is a desktop application and a Python engine you can drive headlessly for bat
 
 **New here? Start with the [user guide](docs/guide/USER_GUIDE.md)**: a single step-by-step walkthrough of the app with screenshots, also available as a [PDF download](docs/guide/Track2Data_User_Guide.pdf).
 
-> **Status:** v0.3.0, pre-1.0. Usable, and its numbers are tested against
+> **Status:** v0.4.0, pre-1.0. Usable, and its numbers are tested against
 > analytic ground truth and a reference R pipeline — but read the
 > [CHANGELOG](CHANGELOG.md) before upgrading, since metric definitions are
 > still being corrected.

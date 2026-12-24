@@ -7,7 +7,7 @@ list[MetricParameter]`` schema, the control driven by
 areas) is computed per session and can never be user-set, so it
 renders as a read-only informational label instead of a control. See
 ``docs/METRICS_SPEC.md`` §8 open question 3 and ``UI_DESIGN.md``
-Screen 6.3 (the per-row ↺ reset-to-default control).
+Screen 6.3 (the per-row reset-to-default control).
 
 Mirrors ``MetricInfoDialog``'s modal shape and outside-click-to-close
 event filter (same pattern, reused rather than reinvented). Unlike
@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.metrics.base import Metric, MetricParameter
 from ui.widgets.weak_slot import weak_slot
 
@@ -107,11 +108,13 @@ class MetricConfigDialog(QDialog):
         footer = QHBoxLayout()
         footer.addStretch()
         cancel_btn = QPushButton("Cancel")
+        set_icon(cancel_btn, "close")
         cancel_btn.setProperty("role", "outline")
         cancel_btn.setFixedWidth(90)
         cancel_btn.clicked.connect(self.reject)
         footer.addWidget(cancel_btn)
         save_btn = QPushButton("Save")
+        set_icon(save_btn, "save")
         save_btn.setProperty("role", "primary")
         save_btn.setFixedWidth(90)
         save_btn.clicked.connect(self.accept)
@@ -121,7 +124,7 @@ class MetricConfigDialog(QDialog):
     def _build_field(self, param: MetricParameter, value: Any) -> QWidget:
         """One form row's field widget: a read-only informational
         label for a derived parameter, else the editable control for
-        ``param.kind`` paired with a ↺ reset-to-default button."""
+        ``param.kind`` paired with a reset-to-default button."""
         if param.derived:
             shown = "(derived from this session's zones)" if value is None else str(value)
             info = QLabel(shown)
@@ -142,8 +145,11 @@ class MetricConfigDialog(QDialog):
         row_layout.setContentsMargins(0, 0, 0, 0)
         row_layout.addWidget(widget)
 
-        reset_btn = QPushButton("↺")
-        reset_btn.setFixedWidth(28)
+        reset_btn = QPushButton()
+        reset_btn.setProperty("role", "icon")
+        set_icon(reset_btn, "restart_alt")
+        reset_btn.setAccessibleName("Reset to default")
+        reset_btn.setFixedSize(28, 28)
         default_label = "auto" if param.default is None else str(param.default)
         reset_btn.setToolTip(f"Reset to default ({default_label})")
         reset_btn.clicked.connect(weak_slot(self._reset_to_default, param))
@@ -295,7 +301,7 @@ class MetricConfigDialog(QDialog):
           schema default anyway -- and keeps "explicitly chosen" and
           "never touched" distinguishable.
 
-        The ↺ button counts as a change, so resetting a row does write
+        The reset button counts as a change, so resetting a row does write
         the default explicitly."""
         result: dict[str, Any] = {}
         for param in self._metric_cls.parameters:

@@ -49,6 +49,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.errors import ZoneValidationError
 from track2data.core.models import ROI, ZoneSet
 from ui.widgets.labels import label_for
@@ -137,6 +138,7 @@ class ZonesScreen(QWidget):
         canvas_btn_row = QHBoxLayout()
         canvas_btn_row.setSpacing(8)
         self._custom_point_btn = QPushButton("Add Custom Point")
+        set_icon(self._custom_point_btn, "add_location_alt")
         self._custom_point_btn.setProperty("role", "outline")
         self._custom_point_btn.setCheckable(True)
 
@@ -160,6 +162,7 @@ class ZonesScreen(QWidget):
         canvas_btn_row.addSpacing(8)
         canvas_btn_row.addWidget(self._custom_point_btn)
         self._undo_btn = QPushButton("Undo point")
+        set_icon(self._undo_btn, "undo")
         self._undo_btn.setProperty("role", "outline")
         self._undo_btn.setToolTip("Remove the last vertex (Ctrl+Z)")
         canvas_btn_row.addWidget(self._undo_btn)
@@ -228,6 +231,7 @@ class ZonesScreen(QWidget):
         self._zone_info.setProperty("role", "faint")
         side.addWidget(self._zone_info)
         self._delete_zone_btn = QPushButton("Delete zone")
+        set_icon(self._delete_zone_btn, "delete")
         self._delete_zone_btn.setProperty("role", "outline")
         self._delete_zone_btn.setEnabled(False)
         self._delete_zone_btn.clicked.connect(self._delete_selected_zone)
@@ -237,9 +241,11 @@ class ZonesScreen(QWidget):
 
         btn_row = QHBoxLayout()
         load_btn = QPushButton("Load CSV…")
+        set_icon(load_btn, "upload_file")
         load_btn.setProperty("role", "outline")
         load_btn.clicked.connect(self._load_csv)
         clear_btn = QPushButton("Clear")
+        set_icon(clear_btn, "ink_eraser")
         clear_btn.setProperty("role", "outline")
         clear_btn.clicked.connect(self._clear_zones)
         btn_row.addWidget(load_btn)
@@ -247,6 +253,7 @@ class ZonesScreen(QWidget):
         side.addLayout(btn_row)
 
         import_btn = QPushButton("Import ROIs from Session")
+        set_icon(import_btn, "input")
         import_btn.setProperty("role", "outline")
         import_btn.clicked.connect(self._import_from_session)
         side.addWidget(import_btn)
@@ -264,6 +271,7 @@ class ZonesScreen(QWidget):
         save_zone_form.addRow("Level", self._zone_level_combo)
         side.addLayout(save_zone_form)
         self._save_zone_btn = QPushButton("Save Zone")
+        set_icon(self._save_zone_btn, "save")
         self._save_zone_btn.setProperty("role", "primary")
         self._save_zone_btn.setEnabled(False)
         self._save_zone_btn.clicked.connect(self._save_zone)

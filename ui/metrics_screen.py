@@ -3,7 +3,7 @@ Stage 6b — Metric selection screen (registry-driven QTableWidget).
 
 QTabWidget with three tabs: Individual / Group / Zone. Each tab is a
 QTableWidget populated from track2data.metrics.list_for_level(level),
-columns: include (checkbox) / metric_name / info (ⓘ) / config (⚙ --
+columns: include (checkbox) / metric_name / info (icon button) / config (icon button --
 opens MetricConfigDialog for metrics that declare `parameters`;
 disabled otherwise). Quality threshold QDoubleSpinBox + Apply button.
 
@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data import metrics
 from track2data.metrics.availability import (
     manifest_depth_scale,
@@ -376,7 +377,7 @@ class MetricsScreen(QWidget):
                 superseded_note = (
                     f"{metric_cls.label} is kept for output compatibility with "
                     f"existing projects. {superseded_by} computes the same idea "
-                    "with a better statistic -- see its ⓘ for details."
+                    "with a better statistic -- see its info button for details."
                 )
                 name_item.setData(_ROLE_BASE_TOOLTIP, superseded_note)
                 name_item.setToolTip(superseded_note)
@@ -384,15 +385,21 @@ class MetricsScreen(QWidget):
 
             doc = metric_cls.documentation
             if doc.formula_plain is not None or doc.citation is not None:
-                info_btn = QPushButton("ⓘ")
+                info_btn = QPushButton()
                 info_btn.setFixedSize(28, 28)
                 info_btn.setProperty("role", "icon")
+                set_icon(info_btn, "info")
+                info_btn.setToolTip("About this metric")
+                info_btn.setAccessibleName("About this metric")
                 info_btn.clicked.connect(weak_slot(self._show_metric_info, metric_cls))
                 table.setCellWidget(row, _COL_INFO, info_btn)
 
-            config_btn = QPushButton("⚙")
+            config_btn = QPushButton()
             config_btn.setFixedSize(28, 28)
             config_btn.setProperty("role", "icon")
+            set_icon(config_btn, "settings")
+            config_btn.setAccessibleName("Configure metric")
+            config_btn.setToolTip("Configure this metric")
             # getattr, not metric_cls.parameters, for the same reason as
             # _natural_sort_key's fallback above -- a third-party plugin
             # metric isn't required to define it and shouldn't crash the

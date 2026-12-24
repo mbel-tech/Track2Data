@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.metrics.availability import required_views_text
 from track2data.metrics.base import Metric
 
@@ -79,6 +80,7 @@ class MetricInfoDialog(QDialog):
         footer = QHBoxLayout()
         doc = metric_cls.documentation
         self._copy_citation_btn = QPushButton("Copy citation")
+        set_icon(self._copy_citation_btn, "content_copy")
         self._copy_citation_btn.setProperty("role", "outline")
         self._copy_citation_btn.setEnabled(doc.citation is not None)
         self._copy_citation_btn.clicked.connect(self._copy_citation)
@@ -86,6 +88,7 @@ class MetricInfoDialog(QDialog):
         footer.addStretch()
 
         close_btn = QPushButton("Close")
+        set_icon(close_btn, "close")
         close_btn.setProperty("role", "outline")
         close_btn.setFixedWidth(90)
         close_btn.clicked.connect(self.accept)

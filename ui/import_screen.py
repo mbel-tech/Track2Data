@@ -62,6 +62,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.readers import find_reader
 from track2data.readers.confirm import ConfirmDraft
 from ui.dialogs.confirm_format_dialog import ConfirmFormatDialog
@@ -214,13 +215,16 @@ class ImportScreen(QWidget):
         # ── buttons ───────────────────────────────────────────────────────
         btn_row = QHBoxLayout()
         add_btn = QPushButton("Add Folders…")
+        set_icon(add_btn, "create_new_folder")
         add_btn.setProperty("role", "accent")
         add_btn.setObjectName("add_folders")
         add_btn.clicked.connect(self._add_folders)
         remove_btn = QPushButton("Remove Selected")
+        set_icon(remove_btn, "remove")
         remove_btn.setProperty("role", "outline")
         remove_btn.clicked.connect(self._remove_selected)
         self._locate_btn = QPushButton("Locate Video…")
+        set_icon(self._locate_btn, "video_file")
         self._locate_btn.setProperty("role", "outline")
         self._locate_btn.setToolTip(
             "Point the selected session at its video file. idtracker.ai records the path "

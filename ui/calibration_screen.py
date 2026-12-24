@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.calibration.session_unit import session_scale
 from track2data.calibration.water_column import parse_water_column
 from track2data.core.models import SceneConfig, WaterColumn
@@ -287,6 +288,7 @@ class CalibrationScreen(QWidget):
         self._px_spin.setMinimumWidth(180)
         scalar_form.addRow("Pixels per unit:", self._px_spin)
         self._measure_btn = QPushButton("Measure on frame…")
+        set_icon(self._measure_btn, "straighten")
         self._measure_btn.setProperty("role", "outline")
         self._measure_btn.setToolTip(
             "Click both ends of an object of known length on a session frame"

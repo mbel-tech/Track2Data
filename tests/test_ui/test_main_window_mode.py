@@ -135,8 +135,8 @@ def test_2d_next_from_sessions_skips_views(qtbot, tmp_path) -> None:
 def test_views_page_footer_and_sidebar(qtbot, tmp_path) -> None:
     win = _routed_window(qtbot, tmp_path, THREE_D)
     win._go_to_page(10)
-    assert win._btn_next.text() == "Next: Calibration →"
-    assert win._btn_back.text() == "← Sessions"
+    assert win._btn_next.text() == "Next: Calibration"
+    assert win._btn_back.text() == "Sessions"
     assert not win._btn_run.isHidden()
     assert win._sidebar.currentRow() == 1
 
@@ -144,7 +144,7 @@ def test_views_page_footer_and_sidebar(qtbot, tmp_path) -> None:
 def test_footer_unchanged_on_late_pages(qtbot, tmp_path) -> None:
     win = _routed_window(qtbot, tmp_path, THREE_D)
     win._go_to_page(8)
-    assert win._btn_next.text() == "Export dataset →"
+    assert win._btn_next.text() == "Export dataset"
     assert win._btn_run.isHidden()
     win._go_to_page(9)
     assert win._btn_next.text() == "Done"
@@ -155,9 +155,9 @@ def test_footer_unchanged_on_late_pages(qtbot, tmp_path) -> None:
 def test_mode_change_refreshes_footer(qtbot, tmp_path) -> None:
     win = _window(qtbot, tmp_path)
     win._go_to_page(1)
-    assert win._btn_next.text() == "Next: Calibration →"
+    assert win._btn_next.text() == "Next: Calibration"
     win._store.update_mode(THREE_D)
-    assert win._btn_next.text() == "Next: Views →"
+    assert win._btn_next.text() == "Next: Views"
 
 
 # ── the Sessions sidebar row carries the Views status in 3-D ───────────────

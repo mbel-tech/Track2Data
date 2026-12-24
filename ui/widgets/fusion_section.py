@@ -13,6 +13,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from app.icons import set_icon
 from track2data.core.models import ViewPair
 from track2data.fusion.align import FusionError
 from ui.dialogs.fusion_dialog import FusionDialog
@@ -84,6 +85,7 @@ class FusionSection(QGroupBox):
         lay.addWidget(self._status)
         row = QHBoxLayout()
         self._btn = QPushButton("Set up fusion…")
+        set_icon(self._btn, "merge")
         row.addWidget(self._btn)
         row.addStretch(1)
         lay.addLayout(row)

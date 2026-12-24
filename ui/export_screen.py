@@ -56,6 +56,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.hashing import file_sha256
 from track2data.core.models import ExportTarget, RunResult
 from track2data.exporters import list_exporters
@@ -162,6 +163,7 @@ class ExportScreen(QWidget):
         # ── output directory ──────────────────────────────────────────────
         dir_row = QHBoxLayout()
         browse_btn = QPushButton("Browse output directory…")
+        set_icon(browse_btn, "folder_open")
         browse_btn.setProperty("role", "outline")
         browse_btn.clicked.connect(self._browse_dir)
         self._dir_label = QLabel("(defaults to project exports directory)")
@@ -186,6 +188,7 @@ class ExportScreen(QWidget):
         # ── export / cancel buttons ─────────────────────────────────────────
         btn_row = QHBoxLayout()
         self._export_btn = QPushButton("Export")
+        set_icon(self._export_btn, "file_export")
         self._export_btn.setProperty("role", "accent")
         self._export_btn.setEnabled(False)
         self._export_btn.clicked.connect(self._run_export)
@@ -216,10 +219,12 @@ class ExportScreen(QWidget):
 
         receipt_btn_row = QHBoxLayout()
         self._open_folder_btn = QPushButton("Open folder")
+        set_icon(self._open_folder_btn, "open_in_new")
         self._open_folder_btn.setProperty("role", "outline")
         self._open_folder_btn.setEnabled(False)
         self._open_folder_btn.clicked.connect(self._open_output_folder)
         self._copy_cli_btn = QPushButton("Copy CLI equivalent")
+        set_icon(self._copy_cli_btn, "content_copy")
         self._copy_cli_btn.setProperty("role", "outline")
         self._copy_cli_btn.setEnabled(False)
         self._copy_cli_btn.clicked.connect(self._copy_cli_equivalent)
@@ -238,6 +243,7 @@ class ExportScreen(QWidget):
         self._snippet_combo.currentIndexChanged.connect(self._show_selected_snippet)
         snippet_top.addWidget(self._snippet_combo)
         self._snippet_copy_btn = QPushButton("Copy code")
+        set_icon(self._snippet_copy_btn, "content_copy")
         self._snippet_copy_btn.setProperty("role", "outline")
         self._snippet_copy_btn.clicked.connect(self._copy_snippet)
         snippet_top.addWidget(self._snippet_copy_btn)

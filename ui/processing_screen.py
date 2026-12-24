@@ -46,6 +46,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from track2data.core.models import MODE_3D_BLOCK_REASON
 from track2data.core.parallel import worker_count
 from ui.store.run_plan import CHECKING_TEXT, PlanState, skipped_lines, will_run_line
@@ -121,13 +122,16 @@ class ProcessingScreen(QWidget):
         # ── buttons ───────────────────────────────────────────────────────
         btn_row = QHBoxLayout()
         self._validate_btn = QPushButton("Validate pipeline")
+        set_icon(self._validate_btn, "fact_check")
         self._validate_btn.setProperty("role", "outline")
         self._validate_btn.clicked.connect(self._validate)
         self._run_btn = QPushButton("Run pipeline")
+        set_icon(self._run_btn, "play_arrow", fill=True)
         self._run_btn.setProperty("role", "accent")
         self._run_btn.setEnabled(False)
         self._run_btn.clicked.connect(self.start_run)
         self._cancel_btn = QPushButton("Cancel")
+        set_icon(self._cancel_btn, "stop_circle")
         self._cancel_btn.setProperty("role", "outline")
         self._cancel_btn.setEnabled(False)
         self._cancel_btn.clicked.connect(self._cancel_run)
@@ -371,6 +375,7 @@ class ProcessingScreen(QWidget):
         head.addWidget(label)
         head.addStretch()
         copy = QPushButton("Copy command")
+        set_icon(copy, "content_copy")
         copy.setProperty("role", "link")
         copy.setFlat(True)
         copy.clicked.connect(self._copy_cli)

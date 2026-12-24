@@ -42,6 +42,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.icons import set_icon
 from app.navigation import WizardSidebar
 from app.state import ProjectStore
 from app.theme import RESOURCES, theme
@@ -67,6 +68,13 @@ APP_NAME = "Track2Data"
 APP_VERSION = __version__
 #: Step-by-step guide with screenshots (docs/guide/USER_GUIDE.md in the repository).
 GUIDE_URL = "https://github.com/mbel-tech/Track2Data/blob/main/docs/guide/USER_GUIDE.md"
+
+
+def _icon_action(text: str, icon: str, parent, **kwargs) -> QAction:
+    """A QAction with a Material Symbols icon (tinted per theme, see app.icons)."""
+    action = QAction(text, parent, **kwargs)
+    set_icon(action, icon)
+    return action
 
 
 class RunLogDock(QPlainTextEdit):
@@ -272,16 +280,23 @@ class MainWindow(QMainWindow):
         row = QHBoxLayout(bar)
         row.setContentsMargins(24, 0, 24, 0)
         row.setSpacing(10)
-        self._btn_back = QPushButton("← Back")
+        self._btn_back = QPushButton("Back")
         self._btn_back.setProperty("role", "outline")
-        self._btn_log = QPushButton("Run log · 0 lines ▴")
+        set_icon(self._btn_back, "arrow_back")
+        self._btn_log = QPushButton("Run log · 0 lines")
         self._btn_log.setProperty("role", "link")
+        set_icon(self._btn_log, "terminal")
         self._btn_log.setFlat(True)
         self._btn_log.clicked.connect(weak_slot(self._toggle_log))
-        self._btn_run = QPushButton("⟶ Run pipeline")
+        self._btn_run = QPushButton("Run pipeline")
         self._btn_run.setProperty("role", "outline-primary")
-        self._btn_next = QPushButton("Next →")
+        set_icon(self._btn_run, "play_arrow", fill=True)
+        self._btn_next = QPushButton("Next")
         self._btn_next.setProperty("role", "primary")
+        set_icon(self._btn_next, "arrow_forward")
+        # icon after the text: the only trailing icon in the app
+        self._btn_next.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+        self._btn_next.setProperty("trailing", True)
         row.addWidget(self._btn_back)
         row.addWidget(self._btn_log)
         self._save_status = QLabel()
@@ -352,12 +367,12 @@ class MainWindow(QMainWindow):
         self._update_log_toggle()
 
     def _update_log_toggle(self) -> None:
-        arrow = "▾" if self._run_log.isVisible() else "▴"
         n = self._run_log.line_count
-        self._btn_log.setText(f"Run log · {n} line{'s' if n != 1 else ''} {arrow}")
+        self._btn_log.setText(f"Run log · {n} line{'s' if n != 1 else ''}")
 
     def _on_theme_changed(self, name: str) -> None:
-        self._theme_pill.setText("◐ Dark" if name == "light" else "☀ Light")
+        self._theme_pill.setText("Dark" if name == "light" else "Light")
+        set_icon(self._theme_pill, "dark_mode" if name == "light" else "light_mode")
         self._theme_actions[name].setChecked(True)
 
     # ── menu bar ────────────────────────────────────────────────────────────
@@ -368,23 +383,23 @@ class MainWindow(QMainWindow):
         # File
         file_menu = mb.addMenu("&File")
         file_menu.addAction(
-            QAction("&New project…", self,
+            _icon_action("&New project…", "create_new_folder", self,
                     shortcut=QKeySequence.StandardKey.New,
                     triggered=self._action_new_project)
         )
         file_menu.addAction(
-            QAction("&Open project…", self,
+            _icon_action("&Open project…", "folder_open", self,
                     shortcut=QKeySequence.StandardKey.Open,
                     triggered=self._action_open_project)
         )
         file_menu.addAction(
-            QAction("&Save project", self,
+            _icon_action("&Save project", "save", self,
                     shortcut=QKeySequence.StandardKey.Save,
                     triggered=self._action_save_project)
         )
         file_menu.addSeparator()
         file_menu.addAction(
-            QAction("&Quit", self,
+            _icon_action("&Quit", "logout", self,
                     shortcut=QKeySequence.StandardKey.Quit,
                     triggered=self.close)
         )
@@ -392,30 +407,50 @@ class MainWindow(QMainWindow):
         # Edit
         edit_menu = mb.addMenu("&Edit")
         edit_menu.addAction(
-            QAction("&Undo", self, shortcut=QKeySequence.StandardKey.Undo, enabled=False)
+            _icon_action(
+                "&Undo", "undo", self,
+                shortcut=QKeySequence.StandardKey.Undo,
+                enabled=False,
+            )
         )
         edit_menu.addAction(
-            QAction("&Redo", self, shortcut=QKeySequence.StandardKey.Redo, enabled=False)
+            _icon_action(
+                "&Redo", "redo", self,
+                shortcut=QKeySequence.StandardKey.Redo,
+                enabled=False,
+            )
         )
         edit_menu.addSeparator()
-        edit_menu.addAction(QAction("&Preferences…", self))  # Phase 3
+        edit_menu.addAction(_icon_action("&Preferences…", "settings", self))  # Phase 3
 
         # Run
         run_menu = mb.addMenu("&Run")
         run_menu.addAction(
-            QAction("&Validate", self, shortcut="Ctrl+Shift+V", triggered=self._action_validate)
+            _icon_action(
+                "&Validate", "fact_check", self,
+                shortcut="Ctrl+Shift+V",
+                triggered=self._action_validate,
+            )
         )
         run_menu.addAction(
-            QAction("&Run pipeline", self, shortcut="Ctrl+R", triggered=self._action_run)
+            _icon_action(
+                "&Run pipeline", "play_arrow", self,
+                shortcut="Ctrl+R",
+                triggered=self._action_run,
+            )
         )
-        self._menu_cancel = QAction(
-            "&Cancel run", self, shortcut="Ctrl+.", enabled=False,
+        self._menu_cancel = _icon_action(
+            "&Cancel run", "stop_circle", self, shortcut="Ctrl+.", enabled=False,
             triggered=weak_slot(self._action_cancel),
         )
         run_menu.addAction(self._menu_cancel)
         run_menu.addSeparator()
         run_menu.addAction(
-            QAction("&Export…", self, shortcut="Ctrl+E", triggered=self._action_export)
+            _icon_action(
+                "&Export…", "file_export", self,
+                shortcut="Ctrl+E",
+                triggered=self._action_export,
+            )
         )
 
         # View
@@ -424,7 +459,11 @@ class MainWindow(QMainWindow):
         self._log_action.toggled.connect(self._on_log_action_toggled)
         view_menu.addAction(self._log_action)
         view_menu.addAction(
-            QAction("&Command palette…", self, shortcut="Ctrl+K", triggered=self.open_palette)
+            _icon_action(
+                "&Command palette…", "search", self,
+                shortcut="Ctrl+K",
+                triggered=self.open_palette,
+            )
         )
         theme_menu = view_menu.addMenu("&Theme")
         group = QActionGroup(self)
@@ -440,16 +479,17 @@ class MainWindow(QMainWindow):
         # Help
         help_menu = mb.addMenu("&Help")
         help_menu.addAction(
-            QAction("Open &user guide", self, triggered=self._action_open_guide)
+            _icon_action("Open &user guide", "menu_book", self, triggered=self._action_open_guide)
         )
         help_menu.addSeparator()
         help_menu.addAction(
-            QAction("&About Track2Data", self, triggered=self._action_about)
+            _icon_action("&About Track2Data", "info", self, triggered=self._action_about)
         )
 
         # theme pill on the right of the menu bar
-        self._theme_pill = QPushButton("◐ Dark")
+        self._theme_pill = QPushButton("Dark")
         self._theme_pill.setObjectName("ThemePill")
+        set_icon(self._theme_pill, "dark_mode")
         self._theme_pill.setFlat(True)
         self._theme_pill.clicked.connect(theme.toggle)
         mb.setCornerWidget(self._theme_pill, Qt.Corner.TopRightCorner)
@@ -459,11 +499,17 @@ class MainWindow(QMainWindow):
     def _build_actions(self) -> None:
         """Back / Next / Run / Cancel stay QActions (the tests and the menu
         share them); the footer buttons mirror them."""
-        self._back_action = QAction("◀  Back", self, triggered=self._go_back)
-        self._next_action = QAction("Next  ▶", self, triggered=self._go_next)
-        self._run_action = QAction("▶  Run pipeline", self, triggered=self._action_run)
+        self._back_action = _icon_action("Back", "arrow_back", self, triggered=self._go_back)
+        self._next_action = _icon_action("Next", "arrow_forward", self, triggered=self._go_next)
+        self._run_action = _icon_action(
+            "Run pipeline", "play_arrow", self,
+            triggered=self._action_run,
+        )
         self._run_action.setEnabled(False)
-        self._cancel_action = QAction("■  Cancel", self, triggered=self._action_cancel)
+        self._cancel_action = _icon_action(
+            "Cancel", "stop_circle", self,
+            triggered=self._action_cancel,
+        )
         self._cancel_action.setEnabled(False)
         for btn, act in (
             (self._btn_back, self._back_action),
@@ -602,23 +648,27 @@ class MainWindow(QMainWindow):
         prev_p, next_p = prev_page(mode, page), next_page(mode, page)
         self._back_action.setEnabled(prev_p is not None)
         if prev_p is not None:
-            self._btn_back.setText(f"← {STAGES[PAGE_TO_STAGE[prev_p]][0]}".replace("&", "&&"))
+            self._btn_back.setText(f"{STAGES[PAGE_TO_STAGE[prev_p]][0]}".replace("&", "&&"))
         else:
-            self._btn_back.setText("← Back")
+            self._btn_back.setText("Back")
         if page == 8:
-            text, role = "Export dataset →", "accent"
+            text, role = "Export dataset", "accent"
         elif next_p is None:
             text, role = "Done", "primary"
         else:
-            text = f"Next: {page_label(next_p)} →".replace("&", "&&")
+            text = f"Next: {page_label(next_p)}".replace("&", "&&")
             role = "primary"
         self._btn_next.setText(text)
+        set_icon(
+            self._btn_next,
+            "check" if text == "Done" else "file_export" if page == 8 else "arrow_forward",
+        )
         if self._btn_next.property("role") != role:
             self._btn_next.setProperty("role", role)
             self._btn_next.style().unpolish(self._btn_next)
             self._btn_next.style().polish(self._btn_next)
         ran = self._store.run_results is not None
-        self._btn_run.setText("⟶ Re-run pipeline" if ran else "⟶ Run pipeline")
+        self._btn_run.setText("Re-run pipeline" if ran else "Run pipeline")
         self._btn_run.setVisible(page not in (8, 9))
 
     def _flush_current_page(self) -> None:
