@@ -2071,7 +2071,11 @@ class GroupElongation(Metric):
             eigvals, eigvecs = np.linalg.eigh(cov)
             # eigh returns ascending order; take the larger as major axis.
             lam_minor, lam_major = eigvals[0], eigvals[1]
-            if lam_major <= 0 or lam_minor <= 0 or np.sqrt(lam_minor / lam_major) < LINE_LIKE_SD_RATIO:
+            if (
+                lam_major <= 0
+                or lam_minor <= 0
+                or np.sqrt(lam_minor / lam_major) < LINE_LIKE_SD_RATIO
+            ):
                 n_line_like += 1
                 continue
 

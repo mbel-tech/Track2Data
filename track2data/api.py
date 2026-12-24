@@ -3000,9 +3000,8 @@ class Engine:
         sel = self._manifest.metrics
         issues: list[str] = []
         for metric_id in [*sel.individual, *sel.group, *sel.zone]:
-            try:
-                cls = metrics_registry.get(metric_id)
-            except KeyError:
+            cls = metrics_registry.get(metric_id)
+            if cls is None:  # not registered: no parameters to check
                 continue
             overrides = sel.config.get(metric_id, {})
             for param in cls.parameters:

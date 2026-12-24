@@ -1392,10 +1392,10 @@ def rayleigh_p_value(n: int, r: float) -> float:
 
     Zar (1999) closed form as implemented in CircStat's ``circ_rtest``
     (Berens 2009): with R = n·r,
-    ``p = exp(sqrt(1 + 4n + 4(n² − R²)) − (1 + 2n))``. It stays inside [0, 1] for
+    ``p = exp(sqrt(1 + 4n + 4(n² - R²)) - (1 + 2n))``. It stays inside [0, 1] for
     every n, unlike the older series expansion, whose correction terms grow with
     Z = n·r² and leave [0, 1] for large samples. The exponent is evaluated as
-    ``−4R² / ((1 + 2n) + sqrt((1 + 2n)² − 4R²))`` (algebraically the same) so that
+    ``-4R² / ((1 + 2n) + sqrt((1 + 2n)² - 4R²))`` (algebraically the same) so that
     nothing cancels catastrophically when n is large.
     """
     if n < 1 or not np.isfinite(r):
@@ -1509,7 +1509,7 @@ class CircularHeadingStats(Metric):
         n_animals = session.n_animals
         cfg = cfg or {}
         min_speed = float(cfg.get("min_speed_px_s", 0.0) or 0.0)
-        max_gap = max(int(round(TURN_WINDOW_S * float(session.fps))), 1)
+        max_gap = max(round(TURN_WINDOW_S * float(session.fps)), 1)
         records: list[dict] = []
 
         for k in range(n_animals):
