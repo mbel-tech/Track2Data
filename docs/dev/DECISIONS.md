@@ -1277,3 +1277,12 @@ could not be re-added, while the store would have accepted it.
 - *Metadata dates.* A date column is parsed only when every value is ISO (YYYY-MM-DD); anything else keeps its text. Day-first or month-first is never guessed.
 
 **Why:** the review found that each of these let a run look complete when it was not, or gave a number that disagreed with the spec. Failed versus partial follows whether the output on disk is incomplete (exporter) or complete except for named parts (metric, calibration).
+
+
+### D-055 · Jump-detection and activity-threshold defaults kept; each export README states them
+
+**Status:** accepted (the owner's decision after the 15 Nov 2026 review); implemented.
+
+**Decision:** the defaults stay as they are: jump detection flags a step longer than mean + 10 SD of that animal's own frame-to-frame steps in the session (`preprocess.jump`, `sd_mult = 10`), and IL-4 and IL-7 call a frame active when its speed is above 0.1 times the mean speed of all animals in the session (`threshold_multiplier = 0.1`). Instead of a new default, every session README gets a "Threshold sensitivity" section. It states the rule each setting held in this run, read from the run's manifest (the method, `sd_mult` or percentile settings and replacement for jump detection; a fixed `threshold_px_s` or the multiplier, the registered default when unset, for IL-4 and IL-7), and IL-4's resulting threshold per session from its `threshold_px_s` column (IL-7 writes no such column). It says that the rules relative to the session's own data make the results depend on the setting, and how to check: change the setting on the Preprocessing screen or with the metric's ⚙ button and run again. It names `track2data sensitivity` and says plainly that the sweep varies only the smoothing window and `max_gap_frames`, not these thresholds, and does not run on 3-D projects. A payload whose manifest has no preprocessing settings and that computed neither IL-4 nor IL-7 gets no section.
+
+**Why:** both cut-offs are relative to each session's own data, so a different default would only move the dependence, not remove it; the honest fix is to make the value visible next to the numbers it shaped. The sweep is pointed to with its real scope rather than as a check of these two thresholds, which it is not.

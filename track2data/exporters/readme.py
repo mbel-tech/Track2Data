@@ -143,6 +143,7 @@ class ReadmeExporter(Exporter):
             readme_lines.append("*(no preprocessing steps recorded)*")
 
         readme_lines.append("")
+        readme_lines += _threshold_lines(p)
 
         readme_text = "\n".join(readme_lines)
         readme_path = out_dir / "README.md"
@@ -562,6 +563,182 @@ def _empty_column_lines(p: ExportPayload) -> list[str]:
         *rows,
         "",
     ]
+
+
+#: The metrics that classify a frame as active or inactive by a speed threshold, with the name
+#: of that threshold in the README. Each has its own settings (see ``_activity_threshold``).
+_ACTIVITY_METRICS = {"IL-4": "Activity threshold", "IL-7": "Freezing threshold"}
+
+
+def _threshold_lines(p: ExportPayload) -> list[str]:
+    """State the jump-detection rule and the activity threshold this run used, and how to
+    check how much the results depend on them.
+
+    Every value comes from the run's own manifest and metric tables. Written only when there
+    is something to state: a payload whose manifest carries no preprocessing settings and that
+    computed neither IL-4 nor IL-7 gets no section.
+    """
+    try:
+        manifest = json.loads(p.manifest_json)
+    except (json.JSONDecodeError, TypeError):
+        manifest = {}
+    if not isinstance(manifest, dict):
+        manifest = {}
+
+    rows: list[str] = []
+    relative: list[str] = []
+    affected: list[str] = []
+
+    jump_text, jump_relative = _jump_rule(manifest)
+    if jump_text is not None:
+        rows.append(f"| Jump detection | {table_cell(jump_text)} |")
+        if jump_relative:
+            relative.append("jump-detection rule")
+            affected.append(
+                "which frames are replaced as jumps (and so every metric computed from them)"
+            )
+
+    overrides = (manifest.get("metrics") or {}).get("config") or {}
+    activity_relative = False
+    for mid, label in _ACTIVITY_METRICS.items():
+        if mid not in p.individual_metrics:
+            continue
+        text, is_relative = _activity_rule(mid, overrides.get(mid) or {}, p.individual_metrics[mid])
+        activity_relative |= is_relative
+        rows.append(f"| {label} ({mid}) | {table_cell(text)} |")
+    if activity_relative:
+        relative.append("activity threshold")
+        affected.append("the active and freezing results of IL-4 and IL-7")
+
+    if not rows:
+        return []
+
+    lines = [
+        "## Threshold sensitivity",
+        "",
+        "| Setting | Rule used in this run |",
+        "|---------|-----------------------|",
+        *rows,
+        "",
+    ]
+    if relative:
+        subject = " and the ".join(relative)
+        verb = "are" if len(relative) > 1 else "is"
+        lines += [
+            f"The {subject} {verb} relative to each session's own data: the cut-off is computed "
+            "from how the animals in that session moved, so it differs between sessions, and "
+            f"what follows from it changes with the setting: {'; '.join(affected)}.",
+            "",
+        ]
+
+    where = ["jump detection under **Jump Detection** on the Preprocessing screen "
+             "(`preprocess.jump` in the project file)"]
+    if any(mid in p.individual_metrics for mid in _ACTIVITY_METRICS):
+        where.append(
+            "the activity threshold with the ⚙ button of IL-4 and of IL-7 on the Metrics screen "
+            "(`metrics.config`; the two metrics are set separately)"
+        )
+    three_d = p.fusion is not None or (manifest.get("mode") or {}).get("dimension") == "3d"
+    if three_d:
+        sweep = (
+            "The sensitivity sweep (`track2data sensitivity`) varies smoothing and gap filling "
+            "only, and is not available for 3-D projects."
+        )
+    else:
+        sweep = (
+            "The sensitivity sweep, `track2data sensitivity <project>.t2d.json` (command line "
+            "only), recomputes the selected metrics over a grid of smoothing windows and "
+            "gap-fill limits (`--smoothing-windows`, `--max-gap-frames`); it does not vary "
+            "these thresholds."
+        )
+    lines += [
+        "To check how much the results depend on these settings, change them and run again: "
+        + ", and ".join(where)
+        + ". "
+        + sweep,
+        "",
+    ]
+    return lines
+
+
+def _jump_rule(manifest: dict) -> tuple[str | None, bool]:
+    """The jump-detection rule in words, and whether it is relative to the session's data.
+
+    ``(None, False)`` when the manifest records no preprocessing settings.
+    """
+    from pydantic import ValidationError
+
+    from track2data.core.models import JumpCfg
+
+    preprocess = manifest.get("preprocess")
+    if not isinstance(preprocess, dict):
+        return None, False
+    try:
+        cfg = JumpCfg.model_validate(preprocess.get("jump") or {})
+    except ValidationError:
+        return None, False
+    if not cfg.enabled:
+        return "off (jump detection disabled)", False
+
+    sd_rule = f"mean + {cfg.sd_mult:g} SD of that animal's own frame-to-frame steps in the session"
+    replaced = f"; jumps replaced by `{cfg.replacement}`"
+    if cfg.method == "sd_multiple":
+        return f"a step longer than {sd_rule} is a jump{replaced}", True
+    if cfg.method == "percentile":
+        return (
+            f"a step longer than {cfg.pct_mult:g} times the {_ordinal(cfg.percentile)} percentile "
+            f"of that animal's own frame-to-frame steps in the session is a jump{replaced}",
+            True,
+        )
+    return (
+        "a step longer than idtracker.ai's own velocity_threshold for the session (a fixed "
+        f"px/frame bound) is a jump; a session without one uses {sd_rule}{replaced}",
+        False,
+    )
+
+
+def _activity_rule(mid: str, override: dict, table: pd.DataFrame) -> tuple[str, bool]:
+    """The speed threshold *mid* used, in words, and whether it is relative to the session."""
+    fixed = override.get("threshold_px_s")
+    if fixed is not None:
+        return f"fixed at {float(fixed):g} px/s (set in the metric's settings)", False
+
+    multiplier = override.get("threshold_multiplier")
+    if multiplier is None:
+        multiplier = _parameter_default(mid, "threshold_multiplier")
+    text = f"{float(multiplier):g} times the mean speed of all animals in the session"
+
+    if "threshold_px_s" not in table.columns:
+        return f"{text}; the value is not written to the {mid} table", True
+    values = table.dropna(subset=["threshold_px_s"])
+    if "session_id" in values.columns:
+        per_session = values.groupby("session_id", sort=True)["threshold_px_s"].first()
+    else:
+        per_session = values["threshold_px_s"].iloc[:1]
+    if per_session.empty:
+        return f"{text}; no value in this run (no valid speed)", True
+    if len(per_session) == 1:
+        return f"{text}; this session: {float(per_session.iloc[0]):.4g} px/s", True
+    listed = ", ".join(f"{sid}: {float(v):.4g} px/s" for sid, v in per_session.items())
+    return f"{text}; per session: {listed}", True
+
+
+def _parameter_default(mid: str, name: str) -> float:
+    """The registered default of metric *mid*'s parameter *name* (what a run uses when unset)."""
+    from track2data.metrics import get as get_metric
+
+    metric_cls = get_metric(mid)
+    if metric_cls is None:
+        raise KeyError(mid)
+    return float(next(param.default for param in metric_cls.parameters if param.name == name))
+
+
+def _ordinal(value: float) -> str:
+    """``95`` -> ``95th``, ``1`` -> ``1st``; a fractional percentile keeps ``th``."""
+    text = f"{value:g}"
+    if value != int(value) or 10 <= int(value) % 100 <= 20:
+        return f"{text}th"
+    return text + {1: "st", 2: "nd", 3: "rd"}.get(int(value) % 10, "th")
 
 
 def _is_idtracker(p: SessionProvenance) -> bool:
