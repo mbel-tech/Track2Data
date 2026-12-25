@@ -714,3 +714,147 @@ class TestColumnsWithNoValues:
             "D-15": pd.DataFrame({"n_corrected_frames": [1.0], "note": [""]})
         }
         assert "Columns with no values" not in _render_readme(minimal_payload, tmp_path)
+
+
+# ── Threshold sensitivity ─────────────────────────────────────────────────────
+
+
+def _manifest_json(**updates: object) -> str:
+    """A real project manifest, dumped as the engine dumps it, with *updates* applied."""
+    from datetime import UTC, datetime
+
+    from track2data.core.models import ProjectManifest
+
+    now = datetime(2026, 11, 15, tzinfo=UTC)
+    manifest = ProjectManifest(project_name="MyProject", created_at=now, updated_at=now)
+    data = json.loads(manifest.model_dump_json())
+    for dotted, value in updates.items():
+        node = data
+        *parents, leaf = dotted.split("__")
+        for key in parents:
+            node = node.setdefault(key, {})
+        node[leaf] = value
+    return json.dumps(data)
+
+
+def _il4(*thresholds: tuple[str, float]) -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "session_id": [s for s, _ in thresholds],
+            "metric_id": "IL-4",
+            "individual_id": list(range(len(thresholds))),
+            "active_fraction": 0.5,
+            "freezing_fraction": 0.5,
+            "threshold_px_s": [t for _, t in thresholds],
+        }
+    )
+
+
+def _thresholds(text: str) -> str:
+    assert "## Threshold sensitivity" in text
+    return text.split("## Threshold sensitivity")[1].split("\n## ")[0]
+
+
+class TestThresholdSensitivity:
+    def test_default_config_states_the_default_rules_and_the_session_threshold(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        minimal_payload.manifest_json = _manifest_json()
+        minimal_payload.individual_metrics = {"IL-4": _il4(("s1", 2.5), ("s1", 2.5))}
+        section = _thresholds(_render_readme(minimal_payload, tmp_path))
+        jump = _row(section, "Jump detection")
+        assert "mean + 10 SD" in jump
+        assert "linear_interp" in jump
+        activity = _row(section, "IL-4")
+        assert "0.1 times the mean speed" in activity
+        assert "2.5 px/s" in activity
+        assert "relative to each session's own data" in section
+        assert "track2data sensitivity" in section
+
+    def test_a_non_default_config_shows_its_own_values(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        minimal_payload.manifest_json = _manifest_json(
+            preprocess__jump__sd_mult=7.5,
+            preprocess__jump__replacement="nan",
+            metrics__config={
+                "IL-4": {"threshold_multiplier": 0.25},
+                "IL-7": {"threshold_multiplier": 0.3},
+            },
+        )
+        minimal_payload.individual_metrics = {
+            "IL-4": _il4(("s1", 3.2)),
+            "IL-7": pd.DataFrame({"session_id": ["s1"], "freezing_bout_count": [2]}),
+        }
+        section = _thresholds(_render_readme(minimal_payload, tmp_path))
+        jump = _row(section, "Jump detection")
+        assert "mean + 7.5 SD" in jump
+        assert "10 SD" not in section
+        assert "nan" in jump
+        il4 = _row(section, "IL-4")
+        assert "0.25 times the mean speed" in il4
+        assert "3.2 px/s" in il4
+        il7 = _row(section, "IL-7")
+        assert "0.3 times the mean speed" in il7
+        assert "0.1" not in section
+
+    def test_a_fixed_activity_threshold_is_not_called_relative(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        minimal_payload.manifest_json = _manifest_json(
+            preprocess__jump__enabled=False,
+            metrics__config={"IL-4": {"threshold_px_s": 4.0}},
+        )
+        minimal_payload.individual_metrics = {"IL-4": _il4(("s1", 4.0))}
+        section = _thresholds(_render_readme(minimal_payload, tmp_path))
+        assert "off" in _row(section, "Jump detection")
+        il4 = _row(section, "IL-4")
+        assert "fixed at 4 px/s" in il4
+        assert "times" not in il4
+        assert "relative to each session's own data" not in section
+
+    def test_the_percentile_rule_is_rendered_from_its_settings(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        minimal_payload.manifest_json = _manifest_json(
+            preprocess__jump__method="percentile",
+            preprocess__jump__percentile=95.0,
+            preprocess__jump__pct_mult=3.0,
+        )
+        section = _thresholds(_render_readme(minimal_payload, tmp_path))
+        jump = _row(section, "Jump detection")
+        assert "3 times the 95th percentile" in jump
+        assert "IL-4" not in section  # not computed in this run, so no activity row
+
+    def test_the_idtracker_velocity_rule_names_its_fallback(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        minimal_payload.manifest_json = _manifest_json(
+            preprocess__jump__method="idtracker_velocity_threshold"
+        )
+        jump = _row(_thresholds(_render_readme(minimal_payload, tmp_path)), "Jump detection")
+        assert "velocity_threshold" in jump
+        assert "mean + 10 SD" in jump
+
+    def test_several_sessions_each_get_their_threshold(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        minimal_payload.manifest_json = _manifest_json()
+        minimal_payload.individual_metrics = {"IL-4": _il4(("a", 1.5), ("b", 2.25), ("a", 1.5))}
+        il4 = _row(_thresholds(_render_readme(minimal_payload, tmp_path)), "IL-4")
+        assert "a: 1.5 px/s" in il4
+        assert "b: 2.25 px/s" in il4
+
+    def test_a_3d_project_is_told_the_sweep_does_not_run_on_it(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        minimal_payload.manifest_json = _manifest_json(
+            mode__dimension="3d", mode__layout="two_videos"
+        )
+        section = _thresholds(_render_readme(minimal_payload, tmp_path))
+        assert "not available for 3-D projects" in section
+
+    def test_a_manifest_without_settings_writes_no_section(
+        self, minimal_payload: ExportPayload, tmp_path: Path
+    ) -> None:
+        assert "Threshold sensitivity" not in _render_readme(minimal_payload, tmp_path)

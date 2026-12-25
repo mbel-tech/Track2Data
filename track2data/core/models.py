@@ -773,6 +773,17 @@ class ProjectManifest(BaseModel):
     # security.allow_pickle_trajectories.
     blob_diagnostics: bool = False
 
+    @model_validator(mode="after")
+    def _session_ids_are_unique(self) -> ProjectManifest:
+        # Each id becomes an output folder; two that Windows sees as one folder (or the
+        # pooled all_sessions/ folder) would overwrite each other's results.
+        from track2data.core.ids import session_id_problems
+
+        problems = session_id_problems([ref.session_id for ref in self.sessions])
+        if problems:
+            raise ValueError(" ".join(problems))
+        return self
+
     def project_hash(self) -> str:
         """16-char hex hash of the manifest content (timestamps excluded)."""
         data: dict[str, Any] = self.model_dump(exclude={"created_at", "updated_at", "run_log_path"})
@@ -799,6 +810,11 @@ class PPStepResult:
     #: each identity at each frame, so arrays that follow the positions (a native 3-D z) can be
     #: relabelled the same way. None for every other step.
     permutation: Any = None
+
+
+#: ``PPStepResult.step_name`` of the step recorded when a calibration could not be applied
+#: and the session is exported uncalibrated (``Engine.apply_calibration_and_zones``).
+CALIBRATION_FAILED_STEP = "calibration_failed"
 
 
 @dataclass
@@ -839,6 +855,22 @@ class SessionRunResult:
     summary: SessionSummary | None = None
     #: How a 3-D pair unit was fused (settings and report); None for a 2-D session unit.
     fusion: FusionRunInfo | None = None
+    #: exporter name -> exception text, for exporters that raised (the session then has an
+    #: ``error`` too: its export is incomplete).
+    failed_exporters: dict[str, str] = field(default_factory=dict)
+    #: metric id -> exception text, for selected metrics that raised. The session is
+    #: partially successful: every other metric was computed and exported.
+    failed_metrics: dict[str, str] = field(default_factory=dict)
+    #: Other non-fatal problems, one sentence each (a calibration that could not be applied).
+    notes: list[str] = field(default_factory=list)
+
+    @property
+    def issues(self) -> list[str]:
+        """Non-fatal problems a reader must know about, one line each."""
+        return [
+            *(f"metric {mid} failed: {msg}" for mid, msg in self.failed_metrics.items()),
+            *self.notes,
+        ]
 
 
 @dataclass
